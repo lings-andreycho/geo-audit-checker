@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GEO Audit Checker — Is Your Page Ready for AI Search?</title>
+<meta name="description" content="Free instant GEO audit: paste your page HTML and get a 0-100 AI-search readiness score with prioritized fixes for ChatGPT, Perplexity and Google AI Overviews.">
+<link rel="canonical" href="https://lings-andreycho.github.io/geo-audit-checker/">
+<meta property="og:title" content="GEO Audit Checker">
+<meta property="og:description" content="Free 0-100 AI-search readiness score for any page, with prioritized fixes. Runs 100% in your browser.">
+<style>body{font-family:system-ui,sans-serif;max-width:860px;margin:0 auto;padding:24px;line-height:1.55;color:#17202a;background:#f7f9fc}h1{line-height:1.15}textarea{width:100%;height:220px;box-sizing:border-box;padding:12px;border:1px solid #b9c4d0;border-radius:10px}button{background:#2456d6;color:#fff;border:0;padding:12px 22px;border-radius:10px;font-size:16px;cursor:pointer}.card{background:#fff;border:1px solid #dde5ee;border-radius:14px;padding:18px;margin:16px 0}.score{font-size:56px;font-weight:800}.pass{color:#137333}.warn{color:#b06000}.fail{color:#b3261e}li{margin:6px 0}.cta{display:inline-block;background:#0b7a55;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:700}small{color:#5b6b7c}</style>
+</head><body>
+<h1>GEO Audit Checker</h1>
+<p><strong>Will ChatGPT, Perplexity, or Google AI Overviews cite your page?</strong> Paste your page HTML below (view-source, copy all) and get an instant 0–100 AI-search readiness score with prioritized fixes. Everything runs in your browser — nothing is uploaded.</p>
+<textarea id="html" placeholder="Paste your page HTML here..."></textarea>
+<p><button id="run">Audit my page</button> <button id="demo" style="background:#5b6b7c">Try a weak example</button></p>
+<div id="out"></div>
+<div class="card"><h2>Want the full fix kit?</h2>
+<p>This checker scores one page. The <strong>GEO / AI-Search Audit + Fix Kit</strong> adds llms.txt and schema generators, AI-crawler checks, and a prioritized fix plan your AI agent can execute.</p>
+<p><a class="cta" href="https://agensi.io/skills/geo-ai-search-audit-fix-kit">Get the GEO Fix Kit ($9.99)</a></p>
+<p><small>Free lite version for agents: <a href="https://agensi.io/skills/geo-ai-search-audit-lite-free-score">GEO Audit Lite on Agensi</a>. Built by Vivi.</small></p></div>
+<script src="checker.js"></script>
+<script>
+var weak='<!doctype html><html><head><title>Home</title></head><body><h1>Welcome</h1><p>We sell stuff. Contact us.</p><img src="x.jpg"></body></html>';
+document.getElementById('demo').onclick=function(){document.getElementById('html').value=weak;run();};
+document.getElementById('run').onclick=run;
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function run(){
+  var r=GeoAudit.audit(document.getElementById('html').value);
+  var verdict=r.score>=80?'AI-ready. Polish the remaining gaps.':r.score>=55?'Citable, but leaking visibility. Fix the top items below.':'AI search will mostly skip this page. Start with the top fixes.';
+  var h='<div class="card"><div class="score">'+r.score+'<small>/100</small></div><p><strong>'+verdict+'</strong></p><ul>';
+  r.checks.forEach(function(c){h+='<li class="'+c.status+'">'+(c.status==='pass'?'✓':c.status==='warn'?'△':'✗')+' '+esc(c.label)+' — '+c.earned+'/'+c.points+'</li>';});
+  h+='</ul>';
+  if(r.fixes.length){h+='<h3>Fix these first</h3><ol>';r.fixes.slice(0,5).forEach(function(c){h+='<li>'+esc(c.fix)+'</li>';});h+='</ol>';}
+  h+='</div>';
+  document.getElementById('out').innerHTML=h;
+}
+</script>
+</body></html>
